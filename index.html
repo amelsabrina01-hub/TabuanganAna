@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabungan Ana 🌸</title>
+    
+    <!-- Google Fonts: Quicksand for Aesthetic look -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind Config for Custom Colors/Fonts -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Quicksand', 'sans-serif'],
+                    },
+                    colors: {
+                        pastel: {
+                            pink: '#fce4ec',
+                            purple: '#f3e5f5',
+                            blue: '#e3f2fd',
+                            green: '#e8f5e9',
+                            red: '#ffebee',
+                            text: '#4a4a4a'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            /* Animated pastel gradient background */
+            background: linear-gradient(-45deg, #fce4ec, #e3f2fd, #f3e5f5, #e0f7fa);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Glassmorphism utility */
+        .glass {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px 0 rgba(135, 107, 163, 0.1);
+        }
+
+        /* Custom Scrollbar for aesthetic */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d8b4e2;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #c59bcf;
+        }
+
+        .transaction-enter {
+            animation: slideIn 0.3s ease-out forwards;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-pastel-text p-4 md:p-8 flex justify-center items-start">
+
+    <!-- Main Container -->
+    <div class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Left Column (Dashboard & Form) -->
+        <div class="lg:col-span-1 space-y-6">
+            
+            <!-- Header Profile -->
+            <div class="glass rounded-3xl p-6 text-center">
+                <div class="w-20 h-20 mx-auto bg-gradient-to-tr from-pink-300 to-purple-300 rounded-full flex items-center justify-center shadow-lg shadow-pink-200/50 mb-3 border-4 border-white">
+                    <i class="ph ph-flower-lotus text-4xl text-white"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-800 tracking-wide">Tabungan Ana</h1>
+                <p class="text-sm text-gray-500 font-medium">Kelola uang jajanmu dengan cantik ✨</p>
+            </div>
+
+            <!-- Balance Card -->
+            <div class="glass rounded-3xl p-6 relative overflow-hidden group">
+                <div class="absolute -right-6 -top-6 w-24 h-24 bg-gradient-to-br from-pink-200 to-purple-200 rounded-full opacity-50 blur-xl group-hover:scale-150 transition-transform duration-700"></div>
+                <p class="text-sm font-semibold text-gray-500 mb-1">Total Saldo Saat Ini</p>
+                <h2 id="totalBalance" class="text-3xl font-bold text-gray-800 tracking-tight">Rp 0</h2>
+                
+                <div class="flex gap-4 mt-6">
+                    <div class="flex-1 bg-white/50 rounded-2xl p-3 border border-white/60">
+                        <div class="flex items-center gap-2 mb-1">
+                            <div class="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center">
+                                <i class="ph ph-arrow-down-left text-emerald-600 text-xs font-bold"></i>
+                            </div>
+                            <span class="text-xs font-semibold text-gray-500">Pemasukan</span>
+                        </div>
+                        <p id="totalIncome" class="text-sm font-bold text-emerald-600">Rp 0</p>
+                    </div>
+                    <div class="flex-1 bg-white/50 rounded-2xl p-3 border border-white/60">
+                        <div class="flex items-center gap-2 mb-1">
+                            <div class="w-6 h-6 rounded-full bg-rose-100 flex items-center justify-center">
+                                <i class="ph ph-arrow-up-right text-rose-600 text-xs font-bold"></i>
+                            </div>
+                            <span class="text-xs font-semibold text-gray-500">Pengeluaran</span>
+                        </div>
+                        <p id="totalExpense" class="text-sm font-bold text-rose-600">Rp 0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Transaction Form -->
+            <div class="glass rounded-3xl p-6">
+                <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <i class="ph ph-plus-circle text-pink-400"></i> Tambah Catatan
+                </h3>
+                <form id="transactionForm" class="space-y-4">
+                    
+                    <!-- Type Toggle -->
+                    <div class="grid grid-cols-2 gap-2 bg-white/50 p-1 rounded-2xl border border-white/60">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="type" value="income" class="peer sr-only" checked>
+                            <div class="text-center py-2 rounded-xl text-sm font-bold text-gray-500 peer-checked:bg-emerald-100 peer-checked:text-emerald-700 transition-all">
+                                Pemasukan
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="type" value="expense" class="peer sr-only">
+                            <div class="text-center py-2 rounded-xl text-sm font-bold text-gray-500 peer-checked:bg-rose-100 peer-checked:text-rose-700 transition-all">
+                                Pengeluaran
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- Nominal -->
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 mb-1 ml-1">Nominal (Rp)</label>
+                        <input type="number" id="amount" required min="1" placeholder="Misal: 50000" 
+                            class="w-full bg-white/60 border border-white focus:border-pink-300 focus:ring-2 focus:ring-pink-200 outline-none rounded-2xl px-4 py-3 text-sm transition-all shadow-inner">
+                    </div>
+
+                    <!-- Keterangan -->
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 mb-1 ml-1">Keterangan</label>
+                        <input type="text" id="description" required placeholder="Misal: Uang jajan, Beli boba..." 
+                            class="w-full bg-white/60 border border-white focus:border-pink-300 focus:ring-2 focus:ring-pink-200 outline-none rounded-2xl px-4 py-3 text-sm transition-all shadow-inner">
+                    </div>
+
+                    <button type="submit" class="w-full bg-gradient-to-r from-pink-300 to-purple-300 hover:from-pink-400 hover:to-purple-400 text-white font-bold py-3 rounded-2xl shadow-lg shadow-pink-200 transition-all transform hover:scale-[1.02] active:scale-[0.98]">
+                        Simpan Catatan
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right Column (Transaction History) -->
+        <div class="lg:col-span-2">
+            <div class="glass rounded-3xl p-6 h-full flex flex-col min-h-[500px]">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                        <i class="ph ph-clock-counter-clockwise text-purple-400 text-2xl"></i> Riwayat Transaksi
+                    </h3>
+                    <div class="text-xs font-semibold bg-white/60 px-3 py-1 rounded-full text-gray-500" id="transactionCount">
+                        0 Catatan
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="hidden flex-1 flex flex-col items-center justify-center text-center opacity-70">
+                    <img src="https://cdn3d.iconscout.com/3d/premium/thumb/empty-box-5304322-4439169.png" alt="Empty" class="w-32 h-32 mb-4 drop-shadow-md">
+                    <p class="text-gray-500 font-semibold">Belum ada catatan nih.</p>
+                    <p class="text-sm text-gray-400">Yuk, mulai catat uang jajanmu!</p>
+                </div>
+
+                <!-- Transaction List -->
+                <div id="transactionList" class="space-y-3 overflow-y-auto pr-2 flex-1 pb-4">
+                    <!-- Items will be injected here via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-4 right-4 translate-y-20 opacity-0 bg-white/80 backdrop-blur-md px-6 py-3 rounded-2xl shadow-xl shadow-pink-100/50 flex items-center gap-3 transition-all duration-300 z-50 border border-white">
+        <div class="w-8 h-8 rounded-full bg-green-100 text-green-500 flex items-center justify-center">
+            <i class="ph ph-check-circle weight-fill text-xl"></i>
+        </div>
+        <p id="toastMessage" class="text-sm font-bold text-gray-700">Berhasil disimpan!</p>
+    </div>
+
+    <script>
+        // State Management
+        let transactions = JSON.parse(localStorage.getItem('tabunganAnaData')) || [];
+
+        // DOM Elements
+        const form = document.getElementById('transactionForm');
+        const amountInput = document.getElementById('amount');
+        const descInput = document.getElementById('description');
+        const typeInputs = document.querySelectorAll('input[name="type"]');
+        const transactionList = document.getElementById('transactionList');
+        const emptyState = document.getElementById('emptyState');
+        const totalBalanceEl = document.getElementById('totalBalance');
+        const totalIncomeEl = document.getElementById('totalIncome');
+        const totalExpenseEl = document.getElementById('totalExpense');
+        const countEl = document.getElementById('transactionCount');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+
+        // Initialize App
+        function init() {
+            updateDashboard();
+            renderTransactions();
+        }
+
+        // Format Currency to Rupiah
+        function formatRupiah(number) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(number);
+        }
+
+        // Format Date
+        function formatDate(dateString) {
+            const options = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
+            return new Date(dateString).toLocaleDateString('id-ID', options);
+        }
+
+        // Show Toast Notification
+        function showToast(message) {
+            toastMessage.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Update Dashboard Stats
+        function updateDashboard() {
+            const amounts = transactions.map(t => t.type === 'income' ? t.amount : -t.amount);
+            
+            const total = amounts.reduce((acc, item) => acc + item, 0);
+            const income = transactions.filter(t => t.type === 'income').reduce((acc, t) => acc + t.amount, 0);
+            const expense = transactions.filter(t => t.type === 'expense').reduce((acc, t) => acc + t.amount, 0);
+
+            totalBalanceEl.textContent = formatRupiah(total);
+            totalIncomeEl.textContent = formatRupiah(income);
+            totalExpenseEl.textContent = formatRupiah(expense);
+            countEl.textContent = `${transactions.length} Catatan`;
+
+            // Change balance color if negative
+            if (total < 0) {
+                totalBalanceEl.classList.remove('text-gray-800');
+                totalBalanceEl.classList.add('text-rose-500');
+            } else {
+                totalBalanceEl.classList.add('text-gray-800');
+                totalBalanceEl.classList.remove('text-rose-500');
+            }
+        }
+
+        // Delete Transaction
+        window.deleteTransaction = function(id) {
+            transactions = transactions.filter(t => t.id !== id);
+            updateLocalStorage();
+            init();
+            showToast('Catatan dihapus! 🗑️');
+        }
+
+        // Render Transaction List
+        function renderTransactions() {
+            transactionList.innerHTML = '';
+
+            if (transactions.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                
+                // Sort by newest
+                const sortedTransactions = [...transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                sortedTransactions.forEach(t => {
+                    const isIncome = t.type === 'income';
+                    const iconClass = isIncome ? 'ph-arrow-down-left text-emerald-500 bg-emerald-100' : 'ph-arrow-up-right text-rose-500 bg-rose-100';
+                    const amountColor = isIncome ? 'text-emerald-600' : 'text-rose-600';
+                    const sign = isIncome ? '+' : '-';
+
+                    const item = document.createElement('div');
+                    item.className = 'transaction-enter bg-white/60 p-4 rounded-2xl flex items-center justify-between border border-white hover:bg-white/80 transition-all shadow-sm group';
+                    item.innerHTML = `
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${iconClass.split(' ').slice(1).join(' ')}">
+                                <i class="ph ${iconClass.split(' ')[0]} text-lg font-bold"></i>
+                            </div>
+                            <div>
+                                <p class="font-bold text-gray-800 text-sm md:text-base capitalize">${t.description}</p>
+                                <p class="text-xs text-gray-500">${formatDate(t.date)}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <span class="font-bold ${amountColor} text-sm md:text-base whitespace-nowrap">${sign} ${formatRupiah(t.amount)}</span>
+                            <button onclick="deleteTransaction(${t.id})" class="w-8 h-8 rounded-lg bg-red-50 text-red-400 flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-red-100 hover:text-red-600 transition-all focus:opacity-100">
+                                <i class="ph ph-trash font-bold"></i>
+                            </button>
+                        </div>
+                    `;
+                    transactionList.appendChild(item);
+                });
+            }
+        }
+
+        // Save to Local Storage
+        function updateLocalStorage() {
+            localStorage.setItem('tabunganAnaData', JSON.stringify(transactions));
+        }
+
+        // Form Submit Handler
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            // Get selected type
+            let selectedType = 'income';
+            typeInputs.forEach(input => {
+                if (input.checked) selectedType = input.value;
+            });
+
+            const newTransaction = {
+                id: Date.now(),
+                type: selectedType,
+                amount: parseFloat(amountInput.value),
+                description: descInput.value,
+                date: new Date().toISOString()
+            };
+
+            transactions.push(newTransaction);
+            updateLocalStorage();
+            
+            // Reset form
+            amountInput.value = '';
+            descInput.value = '';
+            
+            init();
+            showToast('Yeay! Catatan berhasil ditambahkan ✨');
+        });
+
+        // Run on start
+        init();
+
+    </script>
+</body>
+</html>
